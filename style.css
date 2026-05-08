@@ -1,0 +1,38 @@
+body{
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding-top: 100px;
+}
+
+h1{
+    font-size: 60px;
+    color: cyan;
+}
+
+p{
+    color: lightgray;
+    font-size: 20px;
+}
+
+button{
+    padding: 15px 35px;
+    border: none;
+    background: purple;
+    color: white;
+    font-size: 18px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+h2{
+    font-size:40px;
+    margin-top:50px;
+    color:#9b5cff;
+}
+
+section p{
+    width:70%;
+    margin:auto;
+    line-height:30px;
+}

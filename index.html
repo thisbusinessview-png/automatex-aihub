@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutomateX — AI Automation Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #04030f;
+    --bg2: #080618;
+    --surface: rgba(255,255,255,0.04);
+    --surface2: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(139,92,246,0.3);
+    --text: #f0eeff;
+    --muted: #8b85a8;
+    --accent1: #7c3aed;
+    --accent2: #4f46e5;
+    --accent3: #06b6d4;
+    --glow1: rgba(124,58,237,0.4);
+    --glow2: rgba(79,70,229,0.3);
+    --glow3: rgba(6,182,212,0.25);
+    --grad: linear-gradient(135deg, #7c3aed, #4f46e5, #06b6d4);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 16px;
+    --radius-lg: 24px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); overflow-x: hidden; line-height: 1.7; }
+
+  /* ========== NOISE TEXTURE ========== */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* ========== AMBIENT GLOWS ========== */
+  .glow-orb {
+    position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0;
+  }
+  .orb1 { width: 600px; height: 600px; background: var(--glow1); top: -200px; left: -100px; animation: drift1 15s ease-in-out infinite; }
+  .orb2 { width: 500px; height: 500px; background: var(--glow2); top: 30%; right: -150px; animation: drift2 18s ease-in-out infinite; }
+  .orb3 { width: 400px; height: 400px; background: var(--glow3); bottom: 10%; left: 20%; animation: drift3 20s ease-in-out infinite; }
+  @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,80px)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-80px,60px)} }
+  @keyframes drift3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(50px,-70px)} }
+
+  /* ========== NAVBAR ========== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%; height: 72px;
+    background: rgba(4,3,15,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  nav.scrolled { background: rgba(4,3,15,0.95); }
+  .nav-logo { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.02em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { background: var(--grad); border: none; color: #fff; padding: 10px 24px; border-radius: 50px; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 0 20px var(--glow1); }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 0 35px var(--glow1); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+
+  /* ========== SECTION BASE ========== */
+  section { position: relative; z-index: 1; padding: 120px 5%; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .section-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3); color: #a78bfa; padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .section-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; animation: blink 1.5s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .section-title { font-family: var(--font-head); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; line-height: 1.1; margin-bottom: 1.2rem; }
+  .section-title span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .section-sub { color: var(--muted); font-size: 1.1rem; max-width: 560px; line-height: 1.8; }
+  .text-center { text-align: center; }
+  .text-center .section-sub { margin: 0 auto; }
+
+  /* ========== HERO ========== */
+  #hero { min-height: 100vh; display: flex; align-items: center; padding-top: 100px; }
+  .hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.25); color: #67e8f9; padding: 8px 18px; border-radius: 50px; font-size: 0.82rem; font-weight: 600; margin-bottom: 2rem; animation: fadeUp 0.8s ease both; }
+  .hero-title { font-family: var(--font-head); font-size: clamp(2.5rem, 5vw, 4.2rem); font-weight: 800; line-height: 1.05; margin-bottom: 1.5rem; animation: fadeUp 0.8s 0.1s ease both; }
+  .hero-title .line2 { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-desc { color: var(--muted); font-size: 1.1rem; line-height: 1.8; margin-bottom: 2.5rem; animation: fadeUp 0.8s 0.2s ease both; }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.8s 0.3s ease both; }
+  .btn-primary { background: var(--grad); border: none; color: #fff; padding: 14px 32px; border-radius: 50px; font-family: var(--font-body); font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 0 30px var(--glow1); display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 50px var(--glow1); }
+  .btn-outline { background: transparent; border: 1px solid var(--border2); color: var(--text); padding: 14px 32px; border-radius: 50px; font-family: var(--font-body); font-size: 1rem; font-weight: 500; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .btn-outline:hover { background: var(--surface2); border-color: rgba(139,92,246,0.6); transform: translateY(-3px); }
+  .hero-stats { display: flex; gap: 40px; margin-top: 3rem; animation: fadeUp 0.8s 0.4s ease both; }
+  .stat-item { }
+  .stat-num { font-family: var(--font-head); font-size: 2rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .stat-label { color: var(--muted); font-size: 0.85rem; }
+
+  /* HERO VISUAL */
+  .hero-visual { position: relative; height: 500px; animation: fadeIn 1s 0.5s ease both; }
+  .hero-card-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg);
+    padding: 32px; width: 320px;
+    box-shadow: 0 0 60px rgba(124,58,237,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+    animation: float 4s ease-in-out infinite;
+  }
+  .hero-card-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
+  .hero-card-num { font-family: var(--font-head); font-size: 2.4rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
+  .hero-card-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin-bottom: 1.5rem; }
+  .hero-card-fill { height: 100%; width: 78%; background: var(--grad); border-radius: 4px; }
+  .hero-card-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.3); color: #c4b5fd; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 500; }
+
+  .hero-badge-float {
+    position: absolute; background: rgba(255,255,255,0.06); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius);
+    padding: 14px 18px; box-shadow: 0 0 30px rgba(6,182,212,0.15);
+  }
+  .hbf1 { top: 10%; left: 0; animation: float2 5s ease-in-out infinite; }
+  .hbf2 { bottom: 15%; right: 5%; animation: float 6s 1s ease-in-out infinite; }
+  .hbf-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+  .hbf-val { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; color: #67e8f9; }
+
+  .hero-ring {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 420px; height: 420px; border-radius: 50%;
+    border: 1px solid rgba(124,58,237,0.15);
+    animation: spin 30s linear infinite;
+  }
+  .hero-ring::after {
+    content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #7c3aed; box-shadow: 0 0 15px var(--glow1);
+  }
+  .hero-ring2 {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 500px; height: 500px; border-radius: 50%;
+    border: 1px dashed rgba(79,70,229,0.1);
+    animation: spin 50s linear infinite reverse;
+  }
+
+  @keyframes float { 0%,100%{transform:translate(-50%,-50%) translateY(0)} 50%{transform:translate(-50%,-50%) translateY(-18px)} }
+  @keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes spin { from{transform:translate(-50%,-50%) rotate(0deg)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ========== CLIENTS / LOGOS ========== */
+  #clients { padding: 40px 5% 80px; }
+  .clients-label { text-align: center; color: var(--muted); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2rem; }
+  .logos-track { display: flex; gap: 60px; justify-content: center; flex-wrap: wrap; align-items: center; }
+  .logo-item { color: rgba(255,255,255,0.2); font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.05em; transition: color 0.3s; cursor: default; }
+  .logo-item:hover { color: rgba(255,255,255,0.6); }
+
+  /* ========== SERVICES ========== */
+  #services { background: linear-gradient(180deg, transparent, rgba(124,58,237,0.03), transparent); }
+  .services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; gap: 20px; flex-wrap: wrap; }
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .service-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 36px 32px;
+    transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    position: relative; overflow: hidden; cursor: default;
+    backdrop-filter: blur(10px);
+  }
+  .service-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: var(--radius-lg);
+    background: var(--grad); opacity: 0; transition: opacity 0.35s;
+  }
+  .service-card::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform 0.35s;
+  }
+  .service-card:hover { border-color: rgba(124,58,237,0.4); transform: translateY(-8px); box-shadow: 0 20px 60px rgba(124,58,237,0.2); }
+  .service-card:hover::before { opacity: 0.05; }
+  .service-card:hover::after { transform: scaleX(1); }
+  .service-icon {
+    width: 54px; height: 54px; border-radius: 14px;
+    background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 1.5rem; position: relative;
+    transition: all 0.35s;
+  }
+  .service-card:hover .service-icon { background: rgba(124,58,237,0.3); box-shadow: 0 0 20px var(--glow1); }
+  .service-name { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem; position: relative; }
+  .service-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.7; position: relative; }
+  .service-card.featured { border-color: rgba(124,58,237,0.4); background: rgba(124,58,237,0.08); }
+  .service-card.featured::after { transform: scaleX(1); }
+
+  /* ========== HOW IT WORKS ========== */
+  #process { }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 60px; position: relative; }
+  .steps::before {
+    content: ''; position: absolute; top: 32px; left: 12%; right: 12%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border2), var(--border2), transparent);
+    z-index: 0;
+  }
+  .step { text-align: center; position: relative; z-index: 1; }
+  .step-num {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 1.5rem;
+    background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 1.3rem; font-weight: 800;
+    background: var(--bg2); box-shadow: 0 0 25px rgba(124,58,237,0.25);
+    color: #a78bfa;
+    transition: all 0.3s;
+  }
+  .step:hover .step-num { background: rgba(124,58,237,0.2); box-shadow: 0 0 40px rgba(124,58,237,0.4); transform: scale(1.1); }
+  .step-title { font-family: var(--font-head); font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step-text { color: var(--muted); font-size: 0.87rem; line-height: 1.7; }
+
+  /* ========== PRICING ========== */
+  #pricing { }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 60px; }
+  .price-card {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 44px 36px;
+    transition: all 0.35s; position: relative; overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+  .price-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+  .price-card.popular {
+    background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.5);
+    box-shadow: 0 0 50px rgba(124,58,237,0.15);
+  }
+  .popular-badge {
+    position: absolute; top: 20px; right: 20px;
+    background: var(--grad); color: #fff; padding: 4px 14px;
+    border-radius: 50px; font-size: 0.75rem; font-weight: 700;
+  }
+  .price-plan { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+  .price-amount { font-family: var(--font-head); font-size: 3rem; font-weight: 800; line-height: 1; margin-bottom: 0.4rem; }
+  .price-amount span { font-size: 1.2rem; font-weight: 400; color: var(--muted); }
+  .price-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 2.5rem; }
+  .price-features li { display: flex; align-items: center; gap: 12px; font-size: 0.92rem; }
+  .price-features li::before { content: '✓'; width: 20px; height: 20px; border-radius: 50%; background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #a78bfa; flex-shrink: 0; }
+  .price-features li.off { color: var(--muted); }
+  .price-features li.off::before { content: '×'; background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--muted); }
+  .btn-plan { width: 100%; padding: 14px; border-radius: 50px; font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s; border: 1px solid rgba(124,58,237,0.4); background: transparent; color: var(--text); }
+  .btn-plan:hover { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.7); transform: translateY(-2px); }
+  .btn-plan.primary { background: var(--grad); border: none; color: #fff; box-shadow: 0 0 30px var(--glow1); }
+  .btn-plan.primary:hover { box-shadow: 0 0 50px var(--glow1); }
+
+  /* ========== TESTIMONIALS ========== */
+  #testimonials { background: linear-gradient(180deg, transparent, rgba(79,70,229,0.04), transparent); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+  .testi-card {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 32px 28px;
+    transition: all 0.35s; backdrop-filter: blur(10px);
+  }
+  .testi-card:hover { border-color: rgba(124,58,237,0.3); transform: translateY(-5px); box-shadow: 0 16px 40px rgba(124,58,237,0.1); }
+  .testi-stars { color: #fbbf24; font-size: 0.9rem; margin-bottom: 1.2rem; letter-spacing: 2px; }
+  .testi-text { color: rgba(240,238,255,0.8); font-size: 0.95rem; line-height: 1.8; margin-bottom: 1.8rem; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 14px; }
+  .testi-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 1rem; font-weight: 800; color: #fff;
+    flex-shrink: 0;
+  }
+  .testi-name { font-weight: 600; font-size: 0.95rem; }
+  .testi-role { color: var(--muted); font-size: 0.82rem; }
+
+  /* ========== FAQ ========== */
+  #faq { }
+  .faq-wrap { max-width: 760px; margin: 60px auto 0; }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-q {
+    width: 100%; background: none; border: none; color: var(--text);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 0; font-family: var(--font-body); font-size: 1rem; font-weight: 500;
+    cursor: pointer; text-align: left; gap: 16px; transition: color 0.2s;
+  }
+  .faq-q:hover { color: #a78bfa; }
+  .faq-icon { font-size: 1.4rem; color: #a78bfa; transition: transform 0.3s; flex-shrink: 0; line-height: 1; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .faq-item.open .faq-a { max-height: 400px; }
+  .faq-a p { color: var(--muted); font-size: 0.93rem; line-height: 1.8; padding-bottom: 24px; }
+
+  /* ========== CTA ========== */
+  #cta { padding: 80px 5%; }
+  .cta-box {
+    max-width: 900px; margin: 0 auto;
+    background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 32px; padding: 80px 60px;
+    text-align: center; position: relative; overflow: hidden;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 80px rgba(124,58,237,0.1);
+  }
+  .cta-box::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle at center, rgba(124,58,237,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .cta-title { font-family: var(--font-head); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; margin-bottom: 1rem; }
+  .cta-sub { color: var(--muted); font-size: 1.05rem; margin-bottom: 2.5rem; }
+  .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* ========== FOOTER ========== */
+  footer { padding: 80px 5% 40px; border-top: 1px solid var(--border); }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+  .footer-brand { }
+  .footer-logo { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1rem; }
+  .footer-tagline { color: var(--muted); font-size: 0.9rem; line-height: 1.8; max-width: 280px; margin-bottom: 1.5rem; }
+  .social-links { display: flex; gap: 12px; }
+  .social-link { width: 38px; height: 38px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--muted); font-size: 0.9rem; transition: all 0.25s; }
+  .social-link:hover { background: rgba(124,58,237,0.2); border-color: rgba(124,58,237,0.4); color: #a78bfa; }
+  .footer-col-title { font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); margin-bottom: 1.2rem; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .footer-links a:hover { color: #a78bfa; }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 32px; border-top: 1px solid var(--border); }
+  .footer-copy { color: var(--muted); font-size: 0.85rem; }
+  .footer-legal { display: flex; gap: 24px; }
+  .footer-legal a { color: var(--muted); font-size: 0.85rem; text-decoration: none; transition: color 0.2s; }
+  .footer-legal a:hover { color: var(--text); }
+
+  /* ========== MOBILE ========== */
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { height: 320px; }
+    .hero-ring, .hero-ring2 { width: 300px; height: 300px; }
+    .hero-card-main { width: 260px; }
+    .services-grid, .pricing-grid, .testi-grid { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .steps::before { display: none; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .services-header { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 640px) {
+    section { padding: 80px 5%; }
+    .services-grid, .pricing-grid, .testi-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    .nav-links { display: none; flex-direction: column; position: fixed; top: 72px; left: 0; right: 0; background: rgba(4,3,15,0.98); padding: 24px; gap: 1rem; border-bottom: 1px solid var(--border); z-index: 999; backdrop-filter: blur(20px); }
+    .nav-links.open { display: flex; }
+    .hamburger { display: flex; }
+    .nav-cta { display: none; }
+    .hero-stats { gap: 24px; flex-wrap: wrap; }
+    .cta-box { padding: 48px 28px; }
+    .footer-top { gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+<div class="glow-orb orb3"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">AutomateX</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">How It Works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Testimonials</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get Started →</button>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">🚀 Next-Gen AI Automation Platform</div>
+      <h1 class="hero-title">
+        Automate Everything.<br>
+        <span class="line2">Scale Infinitely.</span>
+      </h1>
+      <p class="hero-desc">AutomateX deploys intelligent AI agents that handle your repetitive workflows, letting your team focus on what actually matters — growth.</p>
+      <div class="hero-btns">
+        <a href="#cta" class="btn-primary">Start Free Trial →</a>
+        <a href="#process" class="btn-outline">▶ See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">500+</div>
+          <div class="stat-label">Clients Worldwide</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">98%</div>
+          <div class="stat-label">Satisfaction Rate</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">10x</div>
+          <div class="stat-label">Productivity Boost</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-ring"></div>
+      <div class="hero-ring2"></div>
+      <div class="hero-card-main">
+        <div class="hero-card-label">Automation Score</div>
+        <div class="hero-card-num">94.7%</div>
+        <div class="hero-card-bar"><div class="hero-card-fill"></div></div>
+        <div class="hero-card-tags">
+          <span class="tag">AI Active</span>
+          <span class="tag">42 Workflows</span>
+          <span class="tag">Live</span>
+        </div>
+      </div>
+      <div class="hero-badge-float hbf1">
+        <div class="hbf-label">Tasks saved this week</div>
+        <div class="hbf-val">1,284 hrs</div>
+      </div>
+      <div class="hero-badge-float hbf2">
+        <div class="hbf-label">ROI Increase</div>
+        <div class="hbf-val">+340%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients">
+  <div class="clients-label">Trusted by innovative teams worldwide</div>
+  <div class="logos-track">
+    <div class="logo-item">NEXUS</div>
+    <div class="logo-item">VERTEX AI</div>
+    <div class="logo-item">ORBITAL</div>
+    <div class="logo-item">SYNAPSE</div>
+    <div class="logo-item">QUANTUM CO</div>
+    <div class="logo-item">AETHER</div>
+    <div class="logo-item">NOVA LABS</div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="services-header">
+      <div>
+        <div class="section-tag">What We Offer</div>
+        <h2 class="section-title">AI Solutions Built for<br><span>Modern Business</span></h2>
+      </div>
+      <p class="section-sub">From workflow automation to intelligent decision systems — we build the stack that replaces manual grunt work.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card featured">
+        <div class="service-icon">🤖</div>
+        <h3 class="service-name">AI Workflow Automation</h3>
+        <p class="service-desc">Deploy intelligent agents that learn your processes and execute them flawlessly — 24/7, zero downtime.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📊</div>
+        <h3 class="service-name">Predictive Analytics</h3>
+        <p class="service-desc">Turn raw data into strategic insights with real-time dashboards and AI-powered forecasting models.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">💬</div>
+        <h3 class="service-name">Conversational AI</h3>
+        <p class="service-desc">Custom LLM-powered assistants trained on your knowledge base for support, sales, and onboarding.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔗</div>
+        <h3 class="service-name">API & Integration Layer</h3>
+        <p class="service-desc">Seamlessly connect your entire SaaS stack. We bridge tools that were never meant to talk to each other.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🛡️</div>
+        <h3 class="service-name">AI Security & Compliance</h3>
+        <p class="service-desc">Enterprise-grade monitoring, auditing, and compliance frameworks built directly into every deployment.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">⚡</div>
+        <h3 class="service-name">Real-Time Processing</h3>
+        <p class="service-desc">Handle millions of events per second with our distributed AI pipeline — from ingestion to decision in milliseconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-tag">The Process</div>
+      <h2 class="section-title">From Idea to <span>Full Automation</span><br>in 4 Steps</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h4 class="step-title">Discovery Call</h4>
+        <p class="step-text">We map your current workflows, pain points, and automation opportunities in a focused 60-min session.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h4 class="step-title">Custom Blueprint</h4>
+        <p class="step-text">Our engineers design a tailored AI architecture specific to your stack, team size, and business goals.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h4 class="step-title">Rapid Deployment</h4>
+        <p class="step-text">We build and launch your automation system in days — not months. Iterative sprints, live feedback loops.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <h4 class="step-title">Scale & Optimize</h4>
+        <p class="step-text">Continuous monitoring, model retraining, and feature expansion ensure your system improves over time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-tag">Pricing</div>
+      <h2 class="section-title">Transparent Pricing,<br><span>Massive Value</span></h2>
+      <p class="section-sub">No hidden fees. No lock-ins. Pick the plan that matches your scale.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-plan">Starter</div>
+        <div class="price-amount">$299<span>/mo</span></div>
+        <p class="price-desc">Perfect for small teams ready to automate their first workflows.</p>
+        <ul class="price-features">
+          <li>5 AI Workflows</li>
+          <li>10,000 tasks/month</li>
+          <li>3 Integrations</li>
+          <li>Email Support</li>
+          <li class="off">Custom AI Models</li>
+          <li class="off">Dedicated Manager</li>
+        </ul>
+        <button class="btn-plan">Get Started</button>
+      </div>
+      <div class="price-card popular">
+        <div class="popular-badge">Most Popular</div>
+        <div class="price-plan">Professional</div>
+        <div class="price-amount">$799<span>/mo</span></div>
+        <p class="price-desc">For scaling teams who need serious automation horsepower.</p>
+        <ul class="price-features">
+          <li>Unlimited Workflows</li>
+          <li>500,000 tasks/month</li>
+          <li>Unlimited Integrations</li>
+          <li>Priority 24/7 Support</li>
+          <li>Custom AI Models</li>
+          <li class="off">Dedicated Manager</li>
+        </ul>
+        <button class="btn-plan primary">Get Started</button>
+      </div>
+      <div class="price-card">
+        <div class="price-plan">Enterprise</div>
+        <div class="price-amount">Custom<span></span></div>
+        <p class="price-desc">Bespoke AI infrastructure for large organizations with complex needs.</p>
+        <ul class="price-features">
+          <li>Unlimited Everything</li>
+          <li>SLA Guarantees</li>
+          <li>On-Premise Option</li>
+          <li>Dedicated Support Team</li>
+          <li>Custom AI Models</li>
+          <li>Dedicated Manager</li>
+        </ul>
+        <button class="btn-plan">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-tag">Social Proof</div>
+      <h2 class="section-title">What Our Clients<br><span>Actually Say</span></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"AutomateX cut our manual reporting time from 40 hours a week to under 2. The ROI was visible within the first month."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: linear-gradient(135deg,#7c3aed,#4f46e5)">SK</div>
+          <div>
+            <div class="testi-name">Sarah Kim</div>
+            <div class="testi-role">COO, Nexus Ventures</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The conversational AI they built for us handles 80% of tier-1 support. Customer satisfaction scores went up 34 points."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: linear-gradient(135deg,#0891b2,#06b6d4)">MR</div>
+          <div>
+            <div class="testi-name">Marcus Reid</div>
+            <div class="testi-role">CTO, Orbital Systems</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"We scaled from 10 to 200 automations in 6 weeks. The team is insanely responsive and genuinely brilliant at what they do."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: linear-gradient(135deg,#be185d,#d946ef)">JL</div>
+          <div>
+            <div class="testi-name">Jasmine Lee</div>
+            <div class="testi-role">VP Product, Aether Labs</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The predictive analytics model reduced our churn by 22% in Q1. We've extended the contract for another year."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: linear-gradient(135deg,#b45309,#d97706)">DW</div>
+          <div>
+            <div class="testi-name">Daniel Wu</div>
+            <div class="testi-role">Growth Lead, Synapse AI</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Deployment was shockingly fast. End-to-end automation suite live in 11 days. Zero issues on day one."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: linear-gradient(135deg,#047857,#10b981)">AP</div>
+          <div>
+            <div class="testi-name">Amara Patel</div>
+            <div class="testi-role">Founder, Quantum Co</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Best technology investment we've made in 3 years. The team understands business, not just engineering."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: linear-gradient(135deg,#1d4ed8,#3b82f6)">TR</div>
+          <div>
+            <div class="testi-name">Tom Rivera</div>
+            <div class="testi-role">CEO, Nova Labs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-tag">FAQ</div>
+      <h2 class="section-title">Questions We <span>Always Hear</span></h2>
+    </div>
+    <div class="faq-wrap">
+      <div class="faq-item open">
+        <button class="faq-q">How long does implementation take? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>Most standard automation setups are live within 7–14 business days. Enterprise deployments with custom models typically take 3–6 weeks. We've built a rapid-deploy framework that eliminates the usual back-and-forth.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Do I need a technical team to use AutomateX? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>No. Our platform is designed for business leaders, not just engineers. We handle all the technical complexity. You just define the outcomes you want — we build and maintain everything else.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What tools and platforms do you integrate with? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>We integrate with 200+ tools including Salesforce, HubSpot, Slack, Notion, Jira, SAP, Workday, and any platform with a REST API. Custom integrations are available on Pro and Enterprise plans.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">How secure is my data with AutomateX? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>We're SOC 2 Type II certified, GDPR compliant, and offer end-to-end encryption for all data in transit and at rest. Enterprise clients can opt for on-premise deployments for maximum data sovereignty.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Can I cancel or change my plan anytime? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>Absolutely. All plans are month-to-month with no long-term lock-ins. You can upgrade, downgrade, or cancel at any time from your dashboard. Annual plans get a 20% discount.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What kind of support do you offer? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>Starter plans get email support with 24-hour response times. Pro plans include priority 24/7 chat and video support. Enterprise clients get a dedicated customer success manager and direct engineering access.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-box">
+      <div class="section-tag" style="margin: 0 auto 1.5rem; display:inline-flex;">Limited Spots Available</div>
+      <h2 class="cta-title">Ready to Automate<br><span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Your Entire Business?</span></h2>
+      <p class="cta-sub">Join 500+ companies who've already reclaimed thousands of hours. Start your free 14-day trial — no credit card required.</p>
+      <div class="cta-btns">
+        <button class="btn-primary" style="font-size:1.05rem;padding:16px 40px">Start Free Trial →</button>
+        <button class="btn-outline" style="font-size:1.05rem;padding:16px 40px">Talk to Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">AutomateX</div>
+        <p class="footer-tagline">The AI automation platform built for ambitious teams that refuse to waste time on repetitive work.</p>
+        <div class="social-links">
+          <a href="#" class="social-link">𝕏</a>
+          <a href="#" class="social-link">in</a>
+          <a href="#" class="social-link">▶</a>
+          <a href="#" class="social-link">◈</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-links">
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="#">Changelog</a></li>
+          <li><a href="#">Roadmap</a></li>
+          <li><a href="#">Status</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press Kit</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Resources</div>
+        <ul class="footer-links">
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Case Studies</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 AutomateX Inc. All rights reserved.</div>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookie Settings</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Hamburger
+  const ham = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  ham.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+  // FAQ
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.service-card, .price-card, .testi-card, .step').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+
+  // Stagger animations for grids
+  document.querySelectorAll('.services-grid .service-card, .pricing-grid .price-card, .testi-grid .testi-card, .steps .step').forEach((el, i) => {
+    el.style.transitionDelay = `${(i % 3) * 0.1}s`;
+  });
+</script>
+</body>
+</html>
